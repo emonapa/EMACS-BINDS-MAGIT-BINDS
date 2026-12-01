@@ -241,6 +241,22 @@
 ;;; Pairing zavorek
 ;;; -------------------------------
 (electric-pair-mode 1)
+;; V Pythonu nedoplnovat ctvrtou uvozovku
+(defun my/python-triple-quote-inhibit (char)
+  (and (memq char '(?\" ?\'))
+       (eq (char-before) char)
+       (eq (char-before (- (point) 1)) char)
+       (eq (char-before (- (point) 2)) char)
+       (not (eq (char-before (- (point) 3)) char))))
+
+(defun my/python-pair-setup ()
+  (add-function :before-until
+                (local 'electric-pair-inhibit-predicate)
+                #'my/python-triple-quote-inhibit))
+
+(add-hook 'python-mode-hook #'my/python-pair-setup)
+(add-hook 'python-ts-mode-hook #'my/python-pair-setup)
+
 
 ;;; -------------------------------
 ;;; Lokalni mody (z ~/.emacs.local)
